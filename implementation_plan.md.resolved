@@ -1,0 +1,40 @@
+# Objective: Separate Frontend and Backend
+
+The goal is to separate the current Next.js monolith into two distinct projects `jhssi-frontend` and `jhssi-backend` to allow running them on different platforms.
+
+## User Review Required
+> [!WARNING]
+> You requested to do this "without changing anything." However, because the current application is a Next.js full-stack application, the frontend uses relative paths (like `/api/auth/session`) to call the backend.
+>
+> To physically separate them onto different deployment platforms so they can communicate, some minor changes **must** be made:
+> 1. The frontend must be updated to point to the backend's absolute URL instead of a relative path (e.g., prepending `process.env.NEXT_PUBLIC_API_URL` to fetches).
+> 2. `next-auth` requires specific configuration when the frontend and backend live on different domains (like configuring CORS and NextAuth URLs).
+>
+> My proposed approach is to duplicate the repository into two folder structures:
+> - **Frontend**: We will remove backend-specific code (like `prisma` schemas). We will update all custom API `fetch` calls to point to the new backend domain.
+> - **Backend**: We will remove frontend-specific UI code and configure CORS so the frontend can securely communicate with it.
+>
+> **Please confirm:** Does this approach work for you? 
+
+## Proposed Changes
+
+### Frontend Repository (`jhssi-frontend`)
+#### [NEW] `d:\Websites\Jhssi Custom code\jhssi-main\jhssi-frontend`
+- Copy the entire project to this new directory.
+- Remove the `prisma` directory.
+- Update `fetch('/api/...')` calls across the `src/` directory to use an environment variable (e.g. `process.env.NEXT_PUBLIC_API_URL + '/api/...'`).
+
+### Backend Repository (`jhssi-backend`)
+#### [NEW] `d:\Websites\Jhssi Custom code\jhssi-main\jhssi-backend`
+- Copy the entire project to this new directory.
+- Remove the UI pages from `src/app/`, leaving only `src/app/api`.
+- Configure CORS in the backend API to accept incoming requests from the frontend domain.
+
+## Verification Plan
+### Automated Tests
+- Run `npm run build` independently on both separated folders to ensure there are no compilation errors or missing dependencies.
+
+### Manual Verification
+- Start `jhssi-backend` locally on port 3001.
+- Start `jhssi-frontend` locally on port 3000 with `NEXT_PUBLIC_API_URL=http://localhost:3001`.
+- Verify that log in, dashboard access, and data fetching still function correctly across the origin split.
